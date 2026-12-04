@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FAROLO</title>
+  <meta name="description" content="FAROLO. Elige un disco y escúchalo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-state="empty">
+  <canvas class="particles" id="particles" aria-hidden="true"></canvas>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="logo" href="#" id="logo">FAROLO</a>
+      <nav class="social" id="social" aria-label="Redes"></nav>
+    </header>
+
+    <main class="stage">
+      <h1 hidden id="artist">FAROLO</h1>
+
+      <!-- Plato en 3D (si el navegador no tiene WebGL, se usa el de abajo en 2D) -->
+      <div class="deck3d" id="deck3d"></div>
+
+      <!-- Plato 2D -->
+      <div class="deck">
+        <div class="platter">
+          <div class="record" id="record">
+            <div class="record__spin vinyl">
+              <div class="record__label"><span class="cover-art" id="recordLabel"></span></div>
+            </div>
+            <div class="record__sheen"></div>
+          </div>
+          <span class="spindle"></span>
+        </div>
+        <svg class="tonearm" viewBox="0 0 125 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="armMetal" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#858582"/><stop offset=".35" stop-color="#f6f6f3"/>
+              <stop offset=".62" stop-color="#c8c8c4"/><stop offset="1" stop-color="#70706d"/>
+            </linearGradient>
+            <linearGradient id="armTube" gradientUnits="userSpaceOnUse" x1="112.7" y1="0" x2="115.3" y2="0">
+              <stop offset="0" stop-color="#7c7c79"/><stop offset=".38" stop-color="#f8f8f5"/>
+              <stop offset=".65" stop-color="#c4c4c0"/><stop offset="1" stop-color="#6a6a67"/>
+            </linearGradient>
+            <radialGradient id="armBase" cx=".4" cy=".35" r=".75">
+              <stop offset="0" stop-color="#3c3c3b"/><stop offset="1" stop-color="#0d0d0d"/>
+            </radialGradient>
+            <radialGradient id="armCap" cx=".35" cy=".3" r=".85">
+              <stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cfcfcb"/><stop offset="1" stop-color="#787875"/>
+            </radialGradient>
+            <filter id="armShadow" x="-60%" y="-30%" width="220%" height="160%">
+              <feDropShadow dx="1.4" dy="2.2" stdDeviation="1.1" flood-color="#000" flood-opacity=".35"/>
+            </filter>
+          </defs>
+
+          <!-- Base del brazo -->
+          <circle cx="114" cy="10" r="9.5" fill="url(#armBase)"/>
+          <circle cx="114" cy="10" r="7" fill="none" stroke="#9a9a97" stroke-width=".6"/>
+
+          <g class="tonearm__swing" filter="url(#armShadow)">
+            <!-- Contrapeso -->
+            <rect x="112.8" y="1.5" width="2.4" height="6" fill="url(#armMetal)"/>
+            <rect x="109.5" y="-7.5" width="9" height="9.5" rx="1.3" fill="url(#armMetal)"/>
+            <path d="M109.5-4.8h9M109.5-2.2h9" stroke="#6e6e6b" stroke-width=".35"/>
+            <!-- Tubo en J -->
+            <path d="M114 10V50q0 9-4.6 16" fill="none" stroke="#575755" stroke-width="2.9" stroke-linecap="round"/>
+            <path d="M114 10V50q0 9-4.6 16" fill="none" stroke="url(#armTube)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M113.5 11V50q0 8.6-4.4 15.4" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width=".4" stroke-linecap="round"/>
+            <!-- Cabezal, cápsula y aguja -->
+            <g transform="rotate(33 109.4 66)">
+              <rect x="108.2" y="64.6" width="2.4" height="2.8" rx=".4" fill="#2a2a29"/>
+              <path d="M106 67.2h6.8l-.6 9h-5.6z" fill="url(#armMetal)" stroke="#6e6e6b" stroke-width=".3"/>
+              <path d="M112.6 68.6l3.4 1.5" stroke="#b9b9b5" stroke-width=".9" stroke-linecap="round"/>
+              <rect x="106.9" y="70.2" width="5" height="5.6" rx=".6" fill="#121212"/>
+              <rect x="106.9" y="72.2" width="5" height=".6" fill="#d9d9d5"/>
+              <path d="M109.4 75.8v1.5" stroke="#d9d9d5" stroke-width=".5" stroke-linecap="round"/>
+            </g>
+          </g>
+          <!-- Eje -->
+          <circle cx="114" cy="10" r="3.6" fill="url(#armCap)" stroke="#555" stroke-width=".3"/>
+        </svg>
+      </div>
+
+      <!-- Lo que suena -->
+      <section class="now" aria-live="polite">
+        <div class="now__state now__state--empty">
+          <p class="now__hint">Elige un disco</p>
+        </div>
+
+        <div class="now__state now__state--playing">
+          <p class="now__label">Estás escuchando</p>
+          <h2 class="now__title" id="trackTitle"></h2>
+          <div class="controls">
+            <button class="play-btn" id="playBtn" aria-label="Reproducir">
+              <svg viewBox="0 0 16 16" id="playIcon"></svg>
+            </button>
+            <div class="timeline">
+              <span class="timeline__time" id="elapsed">0:00</span>
+              <div class="timeline__bar" id="timeline" role="slider" tabindex="0" aria-label="Posición" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="timeline__track"><div class="timeline__fill" id="timelineFill"></div></div>
+              </div>
+              <span class="timeline__time timeline__time--left" id="remaining">-0:00</span>
+            </div>
+            <label class="volume" id="volume">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z"/><path d="M13 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10"/></svg>
+              <input type="range" id="volumeInput" min="0" max="1" step="0.01" aria-label="Volumen">
+            </label>
+          </div>
+          <a class="spotify-link" id="spotifyLink" target="_blank" rel="noopener" hidden>Escuchar en Spotify ↗</a>
+          <div class="spotify-embed" id="spotify"></div>
+        </div>
+
+        <div class="now__state now__state--upcoming">
+          <p class="now__label" id="upcomingLabel">Próximamente</p>
+          <h2 class="now__title" id="upcomingTitle">Próximamente</h2>
+          <p class="now__date" id="upcomingDate"></p>
+          <a class="pill" id="presave" target="_blank" rel="noopener">Pre-guardar ↗</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fundas -->
+    <section class="crate" id="crate" aria-label="Canciones"></section>
+    <p class="fine" id="fine"></p>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/app.js"></script>
+  <!-- 3D: módulo aparte; si no carga (p. ej. abriendo con doble clic), se queda el 2D -->
+  <script type="module" src="js/turntable3d.js"></script>
+</body>
+</html>
