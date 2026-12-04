@@ -44,8 +44,13 @@ window.FAROLO_CONFIG = {
             audio: "",
             spotify: "https://open.spotify.com/intl-es/track/270RJMniCFKAYv5MT9AnHf?si=a2f7dbbe6aed4a6d",
         },
-        { lanzada: false, titulo: "", fecha: "2027-01-30", presave: "https://open.spotify.com/" },
-        { lanzada: false, titulo: "", fecha: "2027-01-30", presave: "https://open.spotify.com/" },
+        {
+            lanzada: false,
+            titulo: "75",
+            fecha: "2026-12-18",
+            presave:
+                "https://farolo.lnk.to/75-?fbclid=PAZXh0bgNhZW0CMTEAcGRvZgJzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAafPsdPiqUe0c2B2jZHEkKABFhUF_CtTkeEUL8hF7lH0JxiSuEsuY9X8_G19Lw_aem_0gkP-8fmI8UY_lvJvmAzOQ",
+        },
         { lanzada: false, titulo: "", fecha: "", presave: "" },
         { lanzada: false, titulo: "", fecha: "", presave: "" },
         { lanzada: false, titulo: "", fecha: "", presave: "" },
