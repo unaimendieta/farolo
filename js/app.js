@@ -19,7 +19,14 @@
   /* ------------------------------------------------------------------ */
   function renderHeader() {
     document.title = CONFIG.artista;
-    $('#logo').textContent = CONFIG.artista;
+    // Logo en imagen (img/logo-web.png); si no está, se queda el nombre en texto
+    const logo = $('#logo');
+    logo.setAttribute('aria-label', CONFIG.artista);
+    const img = new Image();
+    img.onload = () => { logo.textContent = ''; logo.appendChild(img); logo.classList.add('has-image'); };
+    img.alt = CONFIG.artista;
+    img.src = CONFIG.logo || 'img/logo-web.png';
+    logo.textContent = CONFIG.artista;
     $('#artist').textContent = CONFIG.artista;
     $('#social').innerHTML = CONFIG.redes
       .filter(r => r.url || CONFIG.ejemplo)
